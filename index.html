@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <meta name="format-detection" content="telephone=no">
+    <title>2025鸡兔同笼计算器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@6.5.1/css/all.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#EC4899',
+                        neutral: '#1F2937',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary/50 focus:border-primary focus:outline-none;
+            }
+            .card-shadow {
+                @apply shadow-lg hover:shadow-xl transition-shadow duration-300;
+            }
+            .btn-hover {
+                @apply hover:-translate-y-0.5 transition-transform duration-200 active:translate-y-0;
+            }
+            .step-item {
+                @apply py-1 border-l-2 border-primary/30 pl-4 ml-2 relative;
+            }
+            .step-item::before {
+                content: '';
+                @apply absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-2;
+            }
+            .step-item:first-child {
+                @apply pt-0 mt-1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen font-sans text-neutral dark:from-gray-900 dark:to-gray-800 dark:text-gray-100 transition-colors duration-300">
+    <div class="container mx-auto px-4 py-8 max-w-md">
+        <!-- 页面标题 -->
+        <header class="text-center mb-8 mt-4">
+            <h1 class="text-[clamp(1.8rem,5vw,2.5rem)] font-bold text-primary mb-2">
+                <i class="fa-solid fa-calculator mr-2"></i>鸡兔同笼计算器
+            </h1>
+            <p class="text-gray-600 dark:text-gray-300">输入头和脚的数量，计算鸡和兔的只数</p>
+        </header>
+        
+        <!-- 计算器卡片 -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 card-shadow mb-8 transition-colors duration-300">
+            <!-- 输入区域 -->
+            <div class="space-y-5">
+                <div>
+                    <label for="heads" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        <i class="fa-solid fa-circle-user mr-1"></i>头的数量
+                    </label>
+                    <input 
+                        type="number" 
+                        id="heads" 
+                        min="1" 
+                        placeholder="请输入头的数量" 
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 input-focus transition-all duration-200"
+                    >
+                </div>
+                
+                <div>
+                    <label for="legs" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        <i class="fa-solid fa-person mr-1"></i>脚的数量
+                    </label>
+                    <input 
+                        type="number" 
+                        id="legs" 
+                        min="2" 
+                        placeholder="请输入脚的数量" 
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 input-focus transition-all duration-200"
+                    >
+                </div>
+                
+                <!-- 计算按钮 -->
+                <button 
+                    id="calculate" 
+                    class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200 btn-hover flex items-center justify-center"
+                >
+                    <i class="fa-solid fa-calculator mr-2"></i>
+                    <span id="calculate-text">计算结果</span>
+                    <span id="loading" class="hidden ml-2">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                    </span>
+                </button>
+            </div>
+            
+            <!-- 结果区域 -->
+            <div id="result" class="mt-6 hidden">
+                <div class="p-4 rounded-lg bg-blue-50 dark:bg-gray-700 border border-blue-100 dark:border-gray-600 transition-colors duration-300">
+                    <h2 class="text-lg font-semibold text-primary mb-3 flex items-center">
+                        <i class="fa-solid fa-check-circle mr-2"></i>计算结果
+                    </h2>
+                    
+                    <!-- 计算过程 -->
+                    <div id="calculation-process" class="mb-4 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 p-3 rounded-lg border border-gray-100 dark:border-gray-700 text-left space-y-3 transition-colors duration-300">
+                        <!-- 计算步骤会在这里动态生成 -->
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 text-center">
+                        <div class="bg-white dark:bg-gray-700 p-3 rounded-lg border border-gray-100 dark:border-gray-600 transition-colors duration-300">
+                            <p class="text-gray-500 dark:text-gray-400 text-sm mb-1">鸡的数量</p>
+                            <p id="chickens" class="text-2xl font-bold text-secondary"></p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-700 p-3 rounded-lg border border-gray-100 dark:border-gray-600 transition-colors duration-300">
+                            <p class="text-gray-500 dark:text-gray-400 text-sm mb-1">兔的数量</p>
+                            <p id="rabbits" class="text-2xl font-bold text-secondary"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 错误提示 -->
+            <div id="error" class="mt-6 hidden">
+                <div class="p-4 rounded-lg bg-red-50 dark:bg-red-900/30 border border-red-100 dark:border-red-800 text-red-600 dark:text-red-300 transition-colors duration-300">
+                    <p class="flex items-center">
+                        <i class="fa-solid fa-exclamation-circle mr-2"></i>
+                        <span id="error-message"></span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 说明区域 -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 card-shadow text-sm text-gray-600 dark:text-gray-300 transition-colors duration-300">
+            <h3 class="font-semibold text-primary mb-2 flex items-center">
+                <i class="fa-solid fa-info-circle mr-1"></i>使用说明
+            </h3>
+            <ul class="list-disc pl-5 space-y-1">
+                <li>鸡和兔的总数量等于头的数量</li>
+                <li>每只鸡有2只脚，每只兔有4只脚</li>
+                <li>请输入正整数，脚的数量必须是偶数</li>
+                <li>脚的数量必须大于等于头的数量的2倍，且小于等于头的数量的4倍</li>
+            </ul>
+        </div>
+        
+        <!-- 页脚 -->
+        <footer class="text-center text-gray-500 dark:text-gray-400 text-sm mt-8 flex justify-between items-center">
+            <p id="copyright">© 2025 鸡兔同笼计算器 | 可在微信中打开</p>
+            <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                <i class="fa-solid fa-moon dark:hidden"></i>
+                <i class="fa-solid fa-sun hidden dark:inline-block"></i>
+            </button>
+        </footer>
+    </div>
+
+    <script>
+        // DOM元素
+        var headsInput = document.getElementById('heads');
+        var legsInput = document.getElementById('legs');
+        var calculateBtn = document.getElementById('calculate');
+        var resultDiv = document.getElementById('result');
+        var errorDiv = document.getElementById('error');
+        var errorMessage = document.getElementById('error-message');
+        var chickensElement = document.getElementById('chickens');
+        var rabbitsElement = document.getElementById('rabbits');
+        var calculationProcess = document.getElementById('calculation-process');
+        var calculateText = document.getElementById('calculate-text');
+        var loadingIndicator = document.getElementById('loading');
+        var themeToggle = document.getElementById('theme-toggle');
+        var copyrightElement = document.getElementById('copyright');
+        
+        // 初始化年份
+        function initCopyrightYear() {
+            var currentYear = new Date().getFullYear();
+            copyrightElement.textContent = '© ' + currentYear + ' 鸡兔同笼计算器 | 可在微信中打开';
+        }
+        
+        // 初始化暗黑模式
+        function initDarkMode() {
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+        
+        // 切换暗黑模式
+        function toggleDarkMode() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+        
+        // HTML转义，防止XSS
+        function escapeHtml(unsafe) {
+            if (!unsafe) return '';
+            return unsafe.toString()
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+        
+        // 显示加载状态
+        function showLoading() {
+            calculateText.textContent = '计算中';
+            loadingIndicator.classList.remove('hidden');
+            calculateBtn.disabled = true;
+        }
+        
+        // 隐藏加载状态
+        function hideLoading() {
+            calculateText.textContent = '计算结果';
+            loadingIndicator.classList.add('hidden');
+            calculateBtn.disabled = false;
+        }
+        
+        // 计算鸡兔数量的函数
+        function calculate() {
+            // 隐藏结果和错误信息
+            resultDiv.classList.add('hidden');
+            errorDiv.classList.add('hidden');
+            
+            // 获取输入值
+            var heads = parseInt(headsInput.value, 10);
+            var legs = parseInt(legsInput.value, 10);
+            
+            // 验证输入
+            if (isNaN(heads) || isNaN(legs)) {
+                showError('请输入有效的数字');
+                return;
+            }
+            
+            if (heads <= 0 || legs <= 0) {
+                showError('请输入正整数');
+                return;
+            }
+            
+            if (legs % 2 !== 0) {
+                showError('脚的数量必须是偶数');
+                return;
+            }
+            
+            if (legs < 2 * heads || legs > 4 * heads) {
+                showError('脚的数量不符合实际情况');
+                return;
+            }
+            
+            // 显示加载状态
+            showLoading();
+            
+            // 使用setTimeout模拟计算过程，提升用户体验
+            setTimeout(function() {
+                // 计算鸡和兔的数量
+                var rabbits = (legs - 2 * heads) / 2;
+                var chickens = heads - rabbits;
+                
+                // 验证结果是否为非负整数
+                if (chickens < 0 || rabbits < 0 || !Number.isInteger(chickens) || !Number.isInteger(rabbits)) {
+                    showError('没有符合条件的解');
+                    hideLoading();
+                    return;
+                }
+                
+                // 生成计算过程
+                generateCalculationProcess(heads, legs, chickens, rabbits);
+                
+                // 显示结果
+                chickensElement.textContent = chickens;
+                rabbitsElement.textContent = rabbits;
+                resultDiv.classList.remove('hidden');
+                
+                // 添加结果动画
+                resultDiv.classList.add('animate-fadeIn');
+                setTimeout(function() {
+                    resultDiv.classList.remove('animate-fadeIn');
+                }, 500);
+                
+                // 隐藏加载状态
+                hideLoading();
+            }, 600);
+        }
+        
+        // 生成计算过程
+        function generateCalculationProcess(heads, legs, chickens, rabbits) {
+            // 转义所有数值防止XSS
+            var h = escapeHtml(heads);
+            var l = escapeHtml(legs);
+            var c = escapeHtml(chickens);
+            var r = escapeHtml(rabbits);
+            var twoHeads = escapeHtml(2 * heads);
+            var legsMinus = escapeHtml(legs - 2 * heads);
+            
+            var processHTML = `
+                <div class="step-item">
+                    <strong>步骤1：设立未知数</strong>
+                    <p>设鸡的数量为 x 只，兔的数量为 y 只</p>
+                </div>
+                
+                <div class="step-item">
+                    <strong>步骤2：根据已知条件列方程</strong>
+                    <p>1. 头的数量：鸡和兔一共有 ${h} 个头</p>
+                    <p class="pl-6">x + y = ${h}</p>
+                    <p>2. 脚的数量：鸡和兔一共有 ${l} 只脚</p>
+                    <p class="pl-6">2x + 4y = ${l}</p>
+                </div>
+                
+                <div class="step-item">
+                    <strong>步骤3：解方程组</strong>
+                    <p>由第一个方程得：x = ${h} - y</p>
+                    <p>将 x = ${h} - y 代入第二个方程：</p>
+                    <p class="pl-6">2×(${h} - y) + 4y = ${l}</p>
+                    <p class="pl-6">${twoHeads} - 2y + 4y = ${l}</p>
+                    <p class="pl-6">${twoHeads} + 2y = ${l}</p>
+                    <p class="pl-6">2y = ${l} - ${twoHeads}</p>
+                    <p class="pl-6">2y = ${legsMinus}</p>
+                    <p class="pl-6">y = ${legsMinus} ÷ 2 = ${r}</p>
+                    <p>将 y = ${r} 代入 x = ${h} - y 得：</p>
+                    <p class="pl-6">x = ${h} - ${r} = ${c}</p>
+                </div>
+                
+                <div class="step-item">
+                    <strong>结论：</strong>
+                    <p>鸡有 ${c} 只，兔有 ${r} 只</p>
+                </div>
+            `;
+            
+            calculationProcess.innerHTML = processHTML;
+        }
+        
+        // 显示错误信息
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorDiv.classList.remove('hidden');
+            
+            // 添加错误动画
+            errorDiv.classList.add('animate-shake');
+            setTimeout(function() {
+                errorDiv.classList.remove('animate-shake');
+            }, 500);
+        }
+        
+        // 事件监听
+        function setupEventListeners() {
+            // 计算按钮点击事件
+            calculateBtn.addEventListener('click', calculate);
+            
+            // 回车键触发计算
+            headsInput.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    calculate();
+                }
+            });
+            
+            legsInput.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    calculate();
+                }
+            });
+            
+            // 暗黑模式切换
+            themeToggle.addEventListener('click', toggleDarkMode);
+            
+            // 输入框动画效果
+            headsInput.addEventListener('focus', function() {
+                this.parentElement.classList.add('scale-[1.02]');
+                this.parentElement.style.transition = 'transform 0.2s ease';
+            });
+            
+            headsInput.addEventListener('blur', function() {
+                this.parentElement.classList.remove('scale-[1.02]');
+            });
+            
+            legsInput.addEventListener('focus', function() {
+                this.parentElement.classList.add('scale-[1.02]');
+                this.parentElement.style.transition = 'transform 0.2s ease';
+            });
+            
+            legsInput.addEventListener('blur', function() {
+                this.parentElement.classList.remove('scale-[1.02]');
+            });
+        }
+        
+        // 添加CSS动画
+        function addAnimations() {
+            var style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(10px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    20%, 60% { transform: translateX(-5px); }
+                    40%, 80% { transform: translateX(5px); }
+                }
+                .animate-fadeIn {
+                    animation: fadeIn 0.5s ease forwards;
+                }
+                .animate-shake {
+                    animation: shake 0.5s ease forwards;
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // 初始化
+        function init() {
+            initCopyrightYear();
+            initDarkMode();
+            setupEventListeners();
+            addAnimations();
+        }
+        
+        // 页面加载完成后初始化
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
